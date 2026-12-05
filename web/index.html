@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WORD CLOCK — USB Web Controller</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #e6f1ff;
+      --bg-grad:
+        radial-gradient(circle at 12% 10%, rgba(147, 197, 253, 0.65), transparent 48%),
+        radial-gradient(circle at 88% 18%, rgba(186, 230, 253, 0.75), transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(191, 219, 254, 0.65), transparent 54%),
+        #eaf4ff;
+      --card: rgba(255, 255, 255, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.86);
+      --glass-shadow: 0 10px 32px rgba(37, 99, 235, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --card-border: rgba(59, 130, 246, 0.18);
+      --text: #0f172a;
+      --heading: #0f274a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-text: #ffffff;
+      --ok: #15803d;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-border: rgba(34, 197, 94, 0.35);
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --del-bg: rgba(239, 68, 68, 0.12);
+      --del-border: rgba(239, 68, 68, 0.34);
+      --input-bg: rgba(255, 255, 255, 0.55);
+      --sec-bg: rgba(255, 255, 255, 0.66);
+      --sec-hover: rgba(255, 255, 255, 0.88);
+      --pill-bg: rgba(59, 130, 246, 0.08);
+      --pill-text: #64748b;
+      --pill-lit-bg: #2563eb;
+      --pill-lit-text: #ffffff;
+      --log-bg: rgba(255, 255, 255, 0.6);
+      --log-text: #0f274a;
+      --tab-bg: rgba(239, 246, 255, 0.76);
+      --tab-active: rgba(255, 255, 255, 0.92);
+      --opt-bg: #f8fbff;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #09090b;
+      --bg-grad:
+        radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.10), transparent 46%),
+        radial-gradient(circle at 88% 20%, rgba(161, 161, 170, 0.09), transparent 48%),
+        radial-gradient(circle at 50% 92%, rgba(255, 255, 255, 0.06), transparent 52%),
+        #09090b;
+      --card: rgba(28, 28, 32, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-shadow: 0 12px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --text: #f4f4f5;
+      --heading: #ffffff;
+      --muted: #a1a1aa;
+      --accent: #f4f4f5;
+      --accent-hover: #ffffff;
+      --accent-text: #09090b;
+      --ok: #86efac;
+      --ok-bg: rgba(34, 197, 94, 0.18);
+      --ok-border: rgba(34, 197, 94, 0.42);
+      --warn: #fde68a;
+      --danger: #fca5a5;
+      --del-bg: rgba(239, 68, 68, 0.18);
+      --del-border: rgba(239, 68, 68, 0.42);
+      --input-bg: rgba(255, 255, 255, 0.07);
+      --sec-bg: rgba(255, 255, 255, 0.10);
+      --sec-hover: rgba(255, 255, 255, 0.18);
+      --pill-bg: rgba(255, 255, 255, 0.06);
+      --pill-text: #71717a;
+      --pill-lit-bg: #ffffff;
+      --pill-lit-text: #09090b;
+      --log-bg: rgba(0, 0, 0, 0.35);
+      --log-text: #e4e4e7;
+      --tab-bg: rgba(24, 24, 28, 0.74);
+      --tab-active: rgba(255, 255, 255, 0.18);
+      --opt-bg: #18181b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header,
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.4px;
+      color: var(--heading);
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--sec-bg);
+      color: var(--muted);
+      border: 1px solid var(--card-border);
+    }
+
+    .badge.connected {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: var(--ok-border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--warn);
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .banner code {
+      background: var(--input-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--heading);
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 8px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      gap: 10px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .clock-readout {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      padding: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+    }
+
+    .word-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      background: var(--input-bg);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+    }
+
+    .word-pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--pill-text);
+      background: var(--pill-bg);
+      border: 1px solid var(--card-border);
+      transition: all 0.2s ease;
+    }
+
+    .word-pill.lit {
+      color: var(--pill-lit-text);
+      background: var(--pill-lit-bg);
+      border-color: var(--pill-lit-bg);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    label {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="time"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    select option {
+      background: var(--opt-bg);
+      color: var(--text);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    input[type="color"] {
+      width: 54px;
+      height: 36px;
+      padding: 2px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      background: var(--input-bg);
+      cursor: pointer;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .row>.grow {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    button,
+    a.btn-link {
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--accent-text);
+      background: var(--accent);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.secondary,
+    a.btn-link.secondary {
+      background: var(--sec-bg);
+      border-color: var(--card-border);
+      color: var(--text);
+    }
+
+    button.secondary:hover:not(:disabled),
+    a.btn-link.secondary:hover {
+      background: var(--sec-hover);
+    }
+
+    button.danger {
+      background: var(--del-bg);
+      border-color: var(--del-border);
+      color: var(--danger);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    button.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    .day-btn {
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      background: var(--pill-bg);
+      border-color: var(--card-border);
+      color: var(--muted);
+    }
+
+    .day-btn.on {
+      background: var(--pill-lit-bg);
+      border-color: var(--pill-lit-bg);
+      color: var(--pill-lit-text);
+    }
+
+    .console {
+      grid-column: 1 / -1;
+    }
+
+    pre#logBox {
+      margin: 0;
+      background: var(--log-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      height: 190px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--log-text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .tab-bar {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
+      }
+
+      header,
+      .card {
+        border-radius: 22px;
+      }
+
+      header {
+        padding: 13px 15px;
+        margin-bottom: 14px;
+      }
+
+      button {
+        border-radius: 12px;
+        padding: 10px 13px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .grid .card {
+        display: none;
+      }
+
+      .grid .card.tab-show {
+        display: flex;
+        animation: iosFade 0.18s ease;
+      }
+
+      @keyframes iosFade {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: none; }
+      }
+
+      .tab-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        padding: 6px;
+        background: var(--tab-bg);
+        backdrop-filter: blur(28px) saturate(190%);
+        -webkit-backdrop-filter: blur(28px) saturate(190%);
+        border: 1px solid var(--glass-border);
+        border-radius: 26px;
+        box-shadow: var(--glass-shadow);
+        z-index: 99;
+      }
+
+      .tab-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 7px 4px;
+        border-radius: 20px;
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--muted);
+        font-size: 0.68rem;
+        font-weight: 600;
+      }
+
+      .tab-btn svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .tab-btn.active {
+        background: var(--tab-active);
+        border-color: var(--glass-border);
+        color: var(--heading);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>WORD CLOCK</h1>
+        <p>USB Web Controller (Web Serial API)</p>
+      </div>
+      <div class="header-actions">
+        <a href="../index.html" class="btn-link secondary">Firmware Flasher</a>
+        <span id="connBadge" class="badge"><span class="dot"></span> Disconnected</span>
+        <button id="themeBtn" type="button" class="secondary" aria-label="Toggle theme" style="display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; padding:0; border-radius:12px;"></button>
+        <button id="connectBtn">Connect ESP32 USB</button>
+        <button id="refreshBtn" class="secondary" disabled>Refresh</button>
+        <button id="rebootBtn" class="danger" disabled>Reboot</button>
+      </div>
+    </header>
+
+    <div id="compatBanner" class="banner"></div>
+
+    <div class="grid">
+      <section class="card tab-show" data-tab="clock">
+        <h2>Live Clock &amp; Status</h2>
+        <div id="timeReadout" class="clock-readout">--:--:--</div>
+        <div class="word-pills" id="wordPreview"></div>
+        <div class="stat-row">
+          <span class="stat-label">Active Phrase</span>
+          <span id="wordsText" class="stat-val">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Wi-Fi</span>
+          <span id="wifiText" class="stat-val">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Wireless URL (mDNS)</span>
+          <span id="mdnsUrlText" class="stat-val">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Timezone</span>
+          <span id="tzText" class="stat-val">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Custom GIF</span>
+          <span id="gifText" class="stat-val">—</span>
+        </div>
+      </section>
+
+      <section class="card tab-show" data-tab="clock">
+        <h2>Display &amp; Lighting</h2>
+        <div class="row">
+          <button id="powerOnBtn" class="ok grow" disabled>Display ON</button>
+          <button id="powerOffBtn" class="secondary grow" disabled>Display OFF</button>
+        </div>
+
+        <div>
+          <div class="stat-row" style="margin-bottom:4px;">
+            <label for="brightnessRange" style="margin:0;">Brightness</label>
+            <span id="brightnessVal" class="stat-val">80</span>
+          </div>
+          <input id="brightnessRange" type="range" min="0" max="255" value="80" disabled />
+          <div class="hint">Keep &le; 100 if powering LEDs via USB; use external 5V for full brightness.</div>
+        </div>
+
+        <div>
+          <label for="colorModeSelect">Color Mode</label>
+          <div class="row">
+            <select id="colorModeSelect" class="grow">
+              <option value="random">Random Palette (Per Word)</option>
+              <option value="solid">Solid Color</option>
+              <option value="aura">Aura (Rainbow Flow)</option>
+              <option value="breathing">Breathing (Pulse)</option>
+              <option value="fairy">Fairy (Warm Twinkle)</option>
+              <option value="aurora">Aurora (Northern Lights)</option>
+              <option value="sunset">Sunset Glow</option>
+              <option value="cyber">Cyberpunk Neon</option>
+            </select>
+            <input id="colorPicker" type="color" value="#ffffff" />
+            <button id="applyColorBtn" disabled>Apply</button>
+          </div>
+          <div class="hint">Color picker sets the hue for Solid Color and Breathing modes.</div>
+        </div>
+      </section>
+
+      <section class="card" data-tab="time">
+        <h2>Wi-Fi Networks &amp; mDNS</h2>
+        <div>
+          <label>Saved Wi-Fi Networks (auto-connects in priority order)</label>
+          <div id="savedWifiList" style="display:flex; flex-direction:column; gap:6px;">
+            <span class="hint">Connect USB to view saved Wi-Fi networks.</span>
+          </div>
+        </div>
+        <div>
+          <label for="ssidInput">Add / Update 2.4 GHz Wi-Fi SSID</label>
+          <input id="ssidInput" type="text" placeholder="Enter Wi-Fi SSID" />
+        </div>
+        <div>
+          <label for="passInput">Wi-Fi Password</label>
+          <div class="row">
+            <input id="passInput" class="grow" type="password" placeholder="Enter Wi-Fi Password" />
+            <button id="togglePassBtn" type="button" class="secondary">Show</button>
+          </div>
+        </div>
+        <div class="row">
+          <button id="saveWifiBtn" class="grow" disabled>Add &amp; Connect Wi-Fi</button>
+          <button id="reconnectWifiBtn" class="secondary" disabled>Reconnect</button>
+          <button id="clearWifiBtn" class="danger" disabled>Clear Saved</button>
+        </div>
+        <div style="border-top:1px solid var(--card-border); padding-top:10px;">
+          <label for="defSsidInput">Default Fallback Wi-Fi (used if saved Wi-Fis fail)</label>
+          <div class="row">
+            <input id="defSsidInput" type="text" class="grow" placeholder="Default SSID" />
+            <input id="defPassInput" type="password" class="grow" placeholder="Default Password" />
+            <button id="saveDefWifiBtn" class="secondary" disabled>Set Default</button>
+          </div>
+        </div>
+        <div>
+          <label for="mdnsInput">mDNS Hostname (http://&lt;name&gt;.local)</label>
+          <div class="row">
+            <input id="mdnsInput" type="text" class="grow" value="wordclock" placeholder="wordclock" />
+            <button id="saveMdnsBtn" class="secondary" disabled>Save Host</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="grow">
+            <label for="wifiTimeoutMin">Fail Timeout (min)</label>
+            <input id="wifiTimeoutMin" type="number" min="0" step="0.5" value="0" />
+          </div>
+          <div class="grow">
+            <label for="wifiSleepMin">WIFI_OFF After (min)</label>
+            <input id="wifiSleepMin" type="number" min="0" step="0.5" value="0" />
+          </div>
+          <button id="saveWifiTimersBtn" class="secondary" style="align-self:flex-end;" disabled>Save Timers</button>
+        </div>
+        <div class="hint">0 = Modem Sleep 30s after webpage closes (wakes automatically on visit). Set &gt;0 to turn Wi-Fi completely off (WIFI_OFF) after idle.</div>
+      </section>
+
+      <section class="card" data-tab="time">
+        <h2>Timezone &amp; Time Sync</h2>
+        <div>
+          <label for="tzModeSelect">Timezone Source</label>
+          <select id="tzModeSelect">
+            <option value="auto">Automatic (Public IP Geolocation)</option>
+            <option value="manual">Select Country (Manual)</option>
+          </select>
+        </div>
+
+        <div id="manualTzBox" style="display:none;">
+          <label for="tzPresetSelect">Country / Region &amp; UTC Offset (sec)</label>
+          <div class="row">
+            <select id="tzPresetSelect" class="grow"></select>
+            <input id="tzOffsetInput" type="number" style="width:100px;" value="19800" step="900" title="UTC offset in seconds" />
+          </div>
+          <div class="hint">Select a country to automatically adjust the clock to its local timezone.</div>
+        </div>
+
+        <div class="row">
+          <button id="applyTzBtn" class="grow" disabled>Apply Timezone</button>
+          <button id="syncTimeBtn" class="secondary grow" disabled>Sync NTP Now</button>
+          <button id="syncDeviceTimeBtn" class="ok grow" disabled>Use PC/Phone Time</button>
+        </div>
+      </section>
+
+      <section class="card" data-tab="alarms">
+        <h2>Hourly Chime &amp; LED Diagnostics</h2>
+        <div>
+          <label for="chimeModeSelect">Hourly Chime Effect (At :00)</label>
+          <div class="row">
+            <select id="chimeModeSelect" class="grow">
+              <option value="pulse_count">Hour Count Pulses (1–12&times;)</option>
+              <option value="ripple">Radial Ripple Wave</option>
+              <option value="sparkle">Sparkle Burst</option>
+              <option value="sweep">Curtain Sweep</option>
+              <option value="off">Off</option>
+            </select>
+            <button id="applyChimeBtn" class="secondary" disabled>Apply</button>
+          </div>
+        </div>
+        <button id="testChimeBtn" disabled>Test Hourly Chime</button>
+
+        <div>
+          <label for="buzzerEnabledSelect">Hourly Buzzer (GPIO 3)</label>
+          <div class="row">
+            <select id="buzzerEnabledSelect" class="grow">
+              <option value="on">Buzzer ON</option>
+              <option value="off">Muted</option>
+            </select>
+            <select id="buzzerTypeSelect" class="grow">
+              <option value="passive">Passive Piezo (Melody)</option>
+              <option value="active">Active Buzzer (Beep)</option>
+            </select>
+            <button id="testBuzzerBtn" class="secondary" disabled>Test Beep</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="testWordSelect">Test Individual Word</label>
+          <div class="row">
+            <select id="testWordSelect" class="grow" disabled>
+              <option value="IT">IT</option>
+              <option value="IS">IS</option>
+              <option value="FIVE">FIVE</option>
+              <option value="TEN">TEN</option>
+              <option value="FIFTEEN">FIFTEEN</option>
+              <option value="TWENTY">TWENTY</option>
+              <option value="TWENTYFIVE">TWENTYFIVE</option>
+              <option value="THIRTY">THIRTY</option>
+              <option value="MINUTES">MINUTES</option>
+              <option value="PAST">PAST</option>
+              <option value="TO">TO</option>
+              <option value="OCLOCK">OCLOCK</option>
+              <option value="HOUR_1">HOUR_1</option>
+              <option value="HOUR_2">HOUR_2</option>
+              <option value="HOUR_3">HOUR_3</option>
+              <option value="HOUR_4">HOUR_4</option>
+              <option value="HOUR_5">HOUR_5</option>
+              <option value="HOUR_6">HOUR_6</option>
+              <option value="HOUR_7">HOUR_7</option>
+              <option value="HOUR_8">HOUR_8</option>
+              <option value="HOUR_9">HOUR_9</option>
+              <option value="HOUR_10">HOUR_10</option>
+              <option value="HOUR_11">HOUR_11</option>
+              <option value="HOUR_12">HOUR_12</option>
+            </select>
+            <button id="testWordBtn" class="secondary" disabled>Light Word</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="testAllBtn" class="secondary grow" disabled>Test All LEDs</button>
+          <button id="clearBtn" class="secondary grow" disabled>Clear LEDs</button>
+          <button id="resumeBtn" class="ok grow" disabled>Resume Clock</button>
+        </div>
+      </section>
+
+      <section class="card" data-tab="alarms">
+        <h2>Custom Alarms</h2>
+        <div id="alarmRingBanner" class="row" style="display:none; background:var(--del-bg); border:1px solid var(--del-border); border-radius:12px; padding:8px 10px; justify-content:space-between;">
+          <span style="font-weight:700; color:var(--danger);">Alarm Ringing!</span>
+          <button id="stopAlarmBtn" class="danger">Stop Alarm</button>
+        </div>
+        <div class="row">
+          <input id="alarmTimeInput" type="time" value="07:00" class="grow" style="padding:8px 10px; background:var(--input-bg); border:1px solid var(--card-border); border-radius:12px; color:var(--text); font-size:0.9rem;" />
+          <button id="addAlarmBtn" disabled>Add Alarm</button>
+          <button id="testAlarmBtn" class="secondary" disabled>Test</button>
+        </div>
+        <div>
+          <label>Repeat Days (leave all off for one-time alarm)</label>
+          <div id="alarmDaysRow" class="row" style="gap:6px;">
+            <button type="button" class="day-btn secondary on" data-bit="1">Sun</button>
+            <button type="button" class="day-btn secondary on" data-bit="2">Mon</button>
+            <button type="button" class="day-btn secondary on" data-bit="4">Tue</button>
+            <button type="button" class="day-btn secondary on" data-bit="8">Wed</button>
+            <button type="button" class="day-btn secondary on" data-bit="16">Thu</button>
+            <button type="button" class="day-btn secondary on" data-bit="32">Fri</button>
+            <button type="button" class="day-btn secondary on" data-bit="64">Sat</button>
+          </div>
+        </div>
+        <div id="alarmList" style="display:flex; flex-direction:column; gap:6px;">
+          <span class="hint">Connect USB to view/manage alarms.</span>
+        </div>
+      </section>
+
+      <section class="card" data-tab="gif">
+        <h2>Custom GIF Player (12&times;11)</h2>
+        <div>
+          <label for="gifFileInput">Choose Any GIF (Auto-resized to 12&times;11)</label>
+          <input id="gifFileInput" type="file" accept="image/gif,image/*" />
+        </div>
+        <div class="row" style="justify-content:center;">
+          <canvas id="gifPreviewCanvas" width="12" height="11"
+            style="width:144px; height:132px; image-rendering:pixelated; background:#111318; border:1px solid var(--card-border); border-radius:12px;"></canvas>
+        </div>
+        <div id="gifPrepareStatus" class="hint" style="text-align:center;">Select a GIF to preview at 12&times;11 resolution.</div>
+        <div class="row">
+          <button id="uploadGifBtn" class="grow" disabled>Upload &amp; Play GIF</button>
+          <button id="clearGifBtn" class="danger" disabled>Delete GIF</button>
+        </div>
+        <div class="row">
+          <button id="playGifBtn" class="ok grow" disabled>Play Saved GIF</button>
+          <button id="stopGifBtn" class="secondary grow" disabled>Stop GIF</button>
+        </div>
+      </section>
+
+      <section class="card console" data-tab="gif">
+        <div class="row" style="justify-content:space-between;">
+          <h2 style="border:none; padding:0;">USB Serial Console</h2>
+          <button id="clearLogBtn" class="secondary">Clear Log</button>
+        </div>
+        <pre id="logBox"></pre>
+      </section>
+    </div>
+  </div>
+
+  <nav class="tab-bar" aria-label="Mobile Navigation">
+    <button type="button" class="tab-btn active" onclick="setMobileTab('clock', this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      <span>Clock</span>
+    </button>
+    <button type="button" class="tab-btn" onclick="setMobileTab('alarms', this)">
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Alarms</span>
+    </button>
+    <button type="button" class="tab-btn" onclick="setMobileTab('time', this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
+      <span>Time &amp; Wi-Fi</span>
+    </button>
+    <button type="button" class="tab-btn" onclick="setMobileTab('gif', this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5L5 20"/></svg>
+      <span>GIF &amp; Logs</span>
+    </button>
+  </nav>
+
+  <script>
+    function setMobileTab(tab, el) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+      document.querySelectorAll(".grid .card").forEach((c) => c.classList.toggle("tab-show", c.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    const ALL_WORDS = [
+      "IT", "IS", "TWENTY", "FIVE", "TEN", "FIFTEEN", "TWENTYFIVE", "THIRTY",
+      "MINUTES", "PAST", "TO", "OCLOCK",
+      "HOUR_1", "HOUR_2", "HOUR_3", "HOUR_4", "HOUR_5", "HOUR_6",
+      "HOUR_7", "HOUR_8", "HOUR_9", "HOUR_10", "HOUR_11", "HOUR_12"
+    ];
+
+    const wordPreviewEl = document.getElementById("wordPreview");
+    const wordPillMap = {};
+    ALL_WORDS.forEach((w) => {
+      const span = document.createElement("span");
+      span.className = "word-pill";
+      span.textContent = w.replace("HOUR_", "");
+      span.title = w;
+      wordPreviewEl.appendChild(span);
+      wordPillMap[w] = span;
+    });
+
+    const compatBanner = document.getElementById("compatBanner");
+    if (window.location.protocol === "file:") {
+      compatBanner.style.display = "block";
+      compatBanner.innerHTML =
+        "Browser USB access is blocked on <code>file://</code> URLs. Open this folder via a local URL (e.g. VS Code <strong>Live Server</strong> or <code>python -m http.server 8000</code> inside <code>web/</code>, then visit <code>http://localhost:8000</code> in Chrome or Edge).";
+    } else if (!("serial" in navigator)) {
+      compatBanner.style.display = "block";
+      compatBanner.innerHTML =
+        "Your browser does not support Web Serial USB communication. Please open this page in Google Chrome or Microsoft Edge.";
+    }
+
+    let port = null;
+    let reader = null;
+    let readableStreamClosed = null;
+    let writer = null;
+    let keepReading = false;
+    let brightnessTimer = null;
+    let preparedGifBytes = null;
+    let gifAckResolver = null;
+    let gifPreviewTimer = null;
+
+    const connectBtn = document.getElementById("connectBtn");
+    const connBadge = document.getElementById("connBadge");
+    const logBox = document.getElementById("logBox");
+
+    const controlIds = [
+      "refreshBtn", "rebootBtn", "powerOnBtn", "powerOffBtn", "brightnessRange",
+      "applyColorBtn", "saveWifiBtn", "reconnectWifiBtn", "clearWifiBtn", "saveDefWifiBtn", "saveMdnsBtn",
+      "saveWifiTimersBtn", "applyTzBtn", "syncTimeBtn", "syncDeviceTimeBtn",
+      "applyChimeBtn", "testChimeBtn", "testBuzzerBtn", "addAlarmBtn", "testAlarmBtn", "playGifBtn", "stopGifBtn",
+      "clearGifBtn", "testWordSelect", "testWordBtn", "testAllBtn", "clearBtn", "resumeBtn"
+    ];
+
+    function setControlsEnabled(enabled) {
+      controlIds.forEach((id) => {
+        document.getElementById(id).disabled = !enabled;
+      });
+      document.getElementById("uploadGifBtn").disabled = !enabled || !preparedGifBytes;
+      connBadge.classList.toggle("connected", enabled);
+      connBadge.innerHTML = enabled
+        ? '<span class="dot"></span> Connected (USB)'
+        : '<span class="dot"></span> Disconnected';
+      connectBtn.textContent = enabled ? "Disconnect USB" : "Connect ESP32 USB";
+    }
+
+    function appendLog(msg) {
+      const ts = new Date().toLocaleTimeString();
+      logBox.textContent += `[${ts}] ${msg}\n`;
+      if (logBox.textContent.length > 15000) {
+        logBox.textContent = logBox.textContent.slice(-10000);
+      }
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function formatUtcOffset(sec) {
+      const sign = sec >= 0 ? "+" : "-";
+      const abs = Math.abs(sec);
+      const h = String(Math.floor(abs / 3600)).padStart(2, "0");
+      const m = String(Math.floor((abs % 3600) / 60)).padStart(2, "0");
+      return `UTC${sign}${h}:${m}`;
+    }
+
+    function updateStatusUI(s) {
+      document.getElementById("timeReadout").textContent = s.timeStr || "--:--:--";
+      document.getElementById("wordsText").textContent = s.words || "—";
+
+      const wordsSet = new Set((s.words || "").split(/\s+/));
+      ALL_WORDS.forEach((w) => {
+        wordPillMap[w].classList.toggle("lit", wordsSet.has(w));
+      });
+
+      let wifiLabel = `Disconnected (${s.ssid || "No SSID"})`;
+      if (s.wifiConnected) {
+        wifiLabel = `${s.ssid}${s.usingDefaultWifi ? " [Default]" : ""}${s.wifiModemSleep ? " [Modem Sleep]" : ""} (${s.ip}, ${s.rssi} dBm)`;
+      } else if (s.apActive) {
+        wifiLabel = `Hotspot "${s.apSsid || "WordClock"}" (pass: 12345678, IP: ${s.ip})`;
+      } else if (s.wifiTimedOut) {
+        wifiLabel = `Timed out (Display OFF) — ${s.ssid || "No SSID"}`;
+      } else if (s.wifiSleeping) {
+        wifiLabel = `Sleeping (Power Save) — ${s.ssid || ""}`;
+      }
+      document.getElementById("wifiText").textContent = wifiLabel;
+
+      const mdnsEl = document.getElementById("mdnsUrlText");
+      if ((s.wifiConnected || s.apActive) && s.ip && s.ip !== "0.0.0.0") {
+        const mdnsUrl = `http://${s.mdnsHost || "wordclock"}.local`;
+        const ipUrl = `http://${s.ip}`;
+        mdnsEl.innerHTML = `<a href="${ipUrl}" target="_blank" style="color:var(--accent); text-decoration:none;">${ipUrl}</a> &middot; <a href="${mdnsUrl}" target="_blank" style="color:var(--accent); text-decoration:none;">${mdnsUrl}</a>`;
+      } else {
+        mdnsEl.textContent = s.mdnsHost ? `http://${s.mdnsHost}.local (offline)` : "—";
+      }
+
+      document.getElementById("tzText").textContent =
+        `${formatUtcOffset(s.gmtOffset || 0)} (${s.tzAuto ? "Auto IP" : "Manual"})`;
+
+      document.getElementById("gifText").textContent = s.gifReady
+        ? `${s.gifPlaying ? "Playing" : "Saved"} (${((s.gifSize || 0) / 1024).toFixed(1)} KB)`
+        : "None saved";
+      document.getElementById("uploadGifBtn").disabled = !port || !preparedGifBytes;
+
+      const bRange = document.getElementById("brightnessRange");
+      if (document.activeElement !== bRange) {
+        bRange.value = s.brightness ?? 80;
+        document.getElementById("brightnessVal").textContent = bRange.value;
+      }
+
+      const modeSel = document.getElementById("colorModeSelect");
+      if (document.activeElement !== modeSel) {
+        modeSel.value = s.colorMode || (s.solidColorMode ? "solid" : "random");
+      }
+
+      const chimeSel = document.getElementById("chimeModeSelect");
+      if (document.activeElement !== chimeSel && s.chimeMode) {
+        chimeSel.value = s.chimeMode;
+      }
+
+      const buzEnSel = document.getElementById("buzzerEnabledSelect");
+      if (document.activeElement !== buzEnSel && s.buzzerEnabled !== undefined) {
+        buzEnSel.value = s.buzzerEnabled ? "on" : "off";
+      }
+
+      const buzTypeSel = document.getElementById("buzzerTypeSelect");
+      if (document.activeElement !== buzTypeSel && s.buzzerActiveType !== undefined) {
+        buzTypeSel.value = s.buzzerActiveType ? "active" : "passive";
+      }
+
+      const picker = document.getElementById("colorPicker");
+      if (document.activeElement !== picker && s.color) {
+        picker.value = s.color.toLowerCase();
+      }
+
+      const defSsidEl = document.getElementById("defSsidInput");
+      if (document.activeElement !== defSsidEl && !defSsidEl.dataset.dirty && s.defaultSsid !== undefined) {
+        defSsidEl.value = s.defaultSsid;
+      }
+
+      const mdnsInputEl = document.getElementById("mdnsInput");
+      if (document.activeElement !== mdnsInputEl && !mdnsInputEl.dataset.dirty && s.mdnsHost) {
+        mdnsInputEl.value = s.mdnsHost;
+      }
+
+      const listEl = document.getElementById("savedWifiList");
+      listEl.innerHTML = "";
+      const saved = s.savedWifis || [];
+      if (saved.length === 0) {
+        listEl.innerHTML = '<span class="hint">No saved Wi-Fi networks (using Default Wi-Fi fallback).</span>';
+      } else {
+        saved.forEach((w) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:var(--input-bg); border:1px solid var(--card-border); border-radius:8px; padding:6px 10px; font-size:0.86rem;";
+          const label = document.createElement("span");
+          label.textContent = w + (s.wifiConnected && s.ssid === w ? " (Connected)" : "");
+          const btn = document.createElement("button");
+          btn.className = "danger";
+          btn.style.padding = "4px 10px";
+          btn.textContent = "Remove";
+          btn.onclick = () => {
+            appendLog(`Removing saved Wi-Fi "${w}"...`);
+            sendCommand({ cmd: "remove_wifi", ssid: w });
+          };
+          row.append(label, btn);
+          listEl.appendChild(row);
+        });
+      }
+
+      document.getElementById("alarmRingBanner").style.display = s.alarmRinging ? "flex" : "none";
+      const alarmListEl = document.getElementById("alarmList");
+      const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      alarmListEl.innerHTML = "";
+      const alarms = s.alarms || [];
+      if (alarms.length === 0) {
+        alarmListEl.innerHTML = '<span class="hint">No alarms set (max 5).</span>';
+      } else {
+        alarms.forEach((a, i) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:var(--input-bg); border:1px solid var(--card-border); border-radius:8px; padding:6px 10px; font-size:0.86rem;";
+          const hh = String(a.hour).padStart(2, "0");
+          const mm = String(a.minute).padStart(2, "0");
+          const daysStr = a.daysMask === 0 ? "Once" : (a.daysMask === 127 ? "Every day" : dayNames.filter((_, bi) => a.daysMask & (1 << bi)).join(" "));
+          const label = document.createElement("span");
+          label.textContent = `${hh}:${mm} • ${daysStr}`;
+          if (!a.enabled) label.style.opacity = "0.5";
+          const actions = document.createElement("div");
+          actions.className = "row";
+          actions.style.gap = "6px";
+          const togBtn = document.createElement("button");
+          togBtn.className = a.enabled ? "ok" : "secondary";
+          togBtn.style.padding = "4px 10px";
+          togBtn.textContent = a.enabled ? "ON" : "OFF";
+          togBtn.onclick = () => sendCommand({ cmd: "toggle_alarm", index: i, enabled: !a.enabled });
+          const delBtn = document.createElement("button");
+          delBtn.className = "danger";
+          delBtn.style.padding = "4px 10px";
+          delBtn.textContent = "Del";
+          delBtn.onclick = () => sendCommand({ cmd: "delete_alarm", index: i });
+          actions.append(togBtn, delBtn);
+          row.append(label, actions);
+          alarmListEl.appendChild(row);
+        });
+      }
+
+      const tzModeSel = document.getElementById("tzModeSelect");
+      if (document.activeElement !== tzModeSel && !tzModeSel.dataset.dirty) {
+        tzModeSel.value = s.tzAuto ? "auto" : "manual";
+        document.getElementById("manualTzBox").style.display = s.tzAuto ? "none" : "block";
+      }
+
+      const tzOffsetInput = document.getElementById("tzOffsetInput");
+      if (s.gmtOffset !== undefined) {
+        window.__deviceGmtOffset = s.gmtOffset;
+        if (document.activeElement !== tzOffsetInput && !tzOffsetInput.dataset.dirty && !tzModeSel.dataset.dirty) {
+          tzOffsetInput.value = s.gmtOffset;
+        }
+      }
+
+      const timeoutEl = document.getElementById("wifiTimeoutMin");
+      if (document.activeElement !== timeoutEl && !timeoutEl.dataset.dirty && s.wifiConnectTimeoutMs !== undefined) {
+        timeoutEl.value = Number((s.wifiConnectTimeoutMs / 60000).toFixed(2));
+      }
+
+      const sleepEl = document.getElementById("wifiSleepMin");
+      if (document.activeElement !== sleepEl && !sleepEl.dataset.dirty && s.wifiSleepDelayMs !== undefined) {
+        sleepEl.value = Number((s.wifiSleepDelayMs / 60000).toFixed(2));
+      }
+    }
+
+    async function sendCommand(obj) {
+      if (!writer) {
+        appendLog("Not connected to ESP32 USB.");
+        return;
+      }
+      try {
+        const line = JSON.stringify(obj) + "\n";
+        await writer.write(new TextEncoder().encode(line));
+      } catch (err) {
+        appendLog(`USB write error: ${err.message}`);
+      }
+    }
+
+    async function readLoop() {
+      const decoder = new TextDecoderStream();
+      readableStreamClosed = port.readable.pipeTo(decoder.writable);
+      reader = decoder.readable.getReader();
+
+      let buffer = "";
+      try {
+        while (keepReading) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            buffer += value;
+            let nlIdx;
+            while ((nlIdx = buffer.indexOf("\n")) !== -1) {
+              const line = buffer.slice(0, nlIdx).replace(/\r/g, "").trim();
+              buffer = buffer.slice(nlIdx + 1);
+              if (!line) continue;
+
+              if (line.startsWith("@JSON:")) {
+                try {
+                  const data = JSON.parse(line.slice(6));
+                  if (data.type === "status") {
+                    updateStatusUI(data);
+                  } else if (data.type === "gif_ack" || data.type === "gif_done") {
+                    if (gifAckResolver) {
+                      const resolve = gifAckResolver;
+                      gifAckResolver = null;
+                      resolve(data);
+                    }
+                    if (data.type === "gif_done") {
+                      appendLog(data.ok ? "Custom GIF saved and loaded on ESP32." : `ESP32 rejected GIF${data.message ? ": " + data.message : "."}`);
+                    }
+                  } else if (data.message) {
+                    appendLog(data.message);
+                  }
+                } catch (_) {
+                  appendLog(`JSON parse error: ${line}`);
+                }
+              } else {
+                appendLog(line);
+              }
+            }
+          }
+        }
+      } catch (err) {
+        if (keepReading) {
+          appendLog(`USB read error: ${err.message}`);
+        }
+      } finally {
+        reader.releaseLock();
+      }
+    }
+
+    async function connectUSB() {
+      if (!("serial" in navigator)) return;
+      try {
+        // Filter for Espressif native USB (0x303A); fall back to all ports if user cancels/uses external UART
+        try {
+          port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303A }] });
+        } catch (filterErr) {
+          if (filterErr.name === "NotFoundError") {
+            port = await navigator.serial.requestPort();
+          } else {
+            throw filterErr;
+          }
+        }
+        await port.open({ baudRate: 115200 });
+        // Assert DTR (without RTS) so ESP32-C3 HWCDC recognizes the host is listening
+        try {
+          await port.setSignals({ dataTerminalReady: true, requestToSend: false });
+        } catch (_) {}
+        writer = port.writable.getWriter();
+        keepReading = true;
+        setControlsEnabled(true);
+        appendLog("Connected to ESP32-C3 over USB.");
+        readLoop();
+        await sendCommand({ cmd: "status" });
+      } catch (err) {
+        appendLog(`Connection failed: ${err.message}`);
+        await disconnectUSB();
+      }
+    }
+
+    async function disconnectUSB() {
+      keepReading = false;
+      try {
+        if (reader) {
+          await reader.cancel();
+          await readableStreamClosed.catch(() => { });
+          reader = null;
+        }
+      } catch (_) { }
+      try {
+        if (writer) {
+          writer.releaseLock();
+          writer = null;
+        }
+      } catch (_) { }
+      try {
+        if (port) {
+          await port.close();
+          port = null;
+        }
+      } catch (_) { }
+      setControlsEnabled(false);
+    }
+
+    connectBtn.addEventListener("click", async () => {
+      if (port) {
+        await disconnectUSB();
+        appendLog("Disconnected.");
+      } else {
+        await connectUSB();
+      }
+    });
+
+    if ("serial" in navigator) {
+      navigator.serial.addEventListener("disconnect", async (e) => {
+        if (port && e.target === port) {
+          appendLog("USB device unplugged.");
+          await disconnectUSB();
+        }
+      });
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", () => sendCommand({ cmd: "status" }));
+    document.getElementById("rebootBtn").addEventListener("click", () => sendCommand({ cmd: "reboot" }));
+    document.getElementById("powerOnBtn").addEventListener("click", () => sendCommand({ cmd: "set_power", enabled: true }));
+    document.getElementById("powerOffBtn").addEventListener("click", () => sendCommand({ cmd: "set_power", enabled: false }));
+
+    const brightnessRange = document.getElementById("brightnessRange");
+    brightnessRange.addEventListener("input", () => {
+      document.getElementById("brightnessVal").textContent = brightnessRange.value;
+      clearTimeout(brightnessTimer);
+      brightnessTimer = setTimeout(() => {
+        sendCommand({ cmd: "set_brightness", brightness: Number(brightnessRange.value) });
+      }, 120);
+    });
+
+    function sendColorSettings() {
+      const mode = document.getElementById("colorModeSelect").value;
+      const color = document.getElementById("colorPicker").value;
+      sendCommand({ cmd: "set_color", mode, color });
+    }
+    document.getElementById("colorModeSelect").addEventListener("change", sendColorSettings);
+    document.getElementById("applyColorBtn").addEventListener("click", sendColorSettings);
+
+    document.getElementById("ssidInput").addEventListener("input", (e) => {
+      e.target.dataset.dirty = "1";
+    });
+    document.getElementById("togglePassBtn").addEventListener("click", (e) => {
+      const p = document.getElementById("passInput");
+      const isHidden = p.type === "password";
+      p.type = isHidden ? "text" : "password";
+      e.target.textContent = isHidden ? "Hide" : "Show";
+    });
+    document.getElementById("saveWifiBtn").addEventListener("click", () => {
+      const ssid = document.getElementById("ssidInput").value.trim();
+      const password = document.getElementById("passInput").value;
+      if (!ssid) {
+        appendLog("SSID cannot be empty.");
+        return;
+      }
+      document.getElementById("ssidInput").value = "";
+      document.getElementById("passInput").value = "";
+      delete document.getElementById("ssidInput").dataset.dirty;
+      appendLog(`Saving Wi-Fi "${ssid}" to NVS and connecting...`);
+      sendCommand({ cmd: "set_wifi", ssid, password });
+    });
+    document.getElementById("reconnectWifiBtn").addEventListener("click", () => {
+      appendLog("Reconnecting Wi-Fi...");
+      sendCommand({ cmd: "reconnect_wifi" });
+    });
+    document.getElementById("clearWifiBtn").addEventListener("click", () => {
+      document.getElementById("ssidInput").value = "";
+      document.getElementById("passInput").value = "";
+      delete document.getElementById("ssidInput").dataset.dirty;
+      appendLog("Clearing saved Wi-Fi list (will fall back to Default Wi-Fi)...");
+      sendCommand({ cmd: "clear_wifi" });
+    });
+    document.getElementById("defSsidInput").addEventListener("input", (e) => {
+      e.target.dataset.dirty = "1";
+    });
+    document.getElementById("saveDefWifiBtn").addEventListener("click", () => {
+      const defEl = document.getElementById("defSsidInput");
+      const ssid = defEl.value.trim();
+      const password = document.getElementById("defPassInput").value;
+      delete defEl.dataset.dirty;
+      appendLog(`Updating Default Fallback Wi-Fi to "${ssid}"...`);
+      sendCommand({ cmd: "set_default_wifi", ssid, password });
+    });
+    document.getElementById("mdnsInput").addEventListener("input", (e) => {
+      e.target.dataset.dirty = "1";
+    });
+    document.getElementById("saveMdnsBtn").addEventListener("click", () => {
+      const mEl = document.getElementById("mdnsInput");
+      const host = mEl.value.trim();
+      delete mEl.dataset.dirty;
+      appendLog(`Updating mDNS hostname to "${host}.local"...`);
+      sendCommand({ cmd: "set_mdns", host });
+    });
+
+    document.getElementById("wifiTimeoutMin").addEventListener("input", (e) => {
+      e.target.dataset.dirty = "1";
+    });
+    document.getElementById("wifiSleepMin").addEventListener("input", (e) => {
+      e.target.dataset.dirty = "1";
+    });
+    document.getElementById("saveWifiTimersBtn").addEventListener("click", () => {
+      const toEl = document.getElementById("wifiTimeoutMin");
+      const slpEl = document.getElementById("wifiSleepMin");
+      const toMin = Math.max(0, Number(toEl.value) || 0);
+      const slpMin = Math.max(0, Number(slpEl.value) || 0);
+      const connectTimeoutMs = Math.round(toMin * 60000);
+      const sleepDelayMs = Math.round(slpMin * 60000);
+      delete toEl.dataset.dirty;
+      delete slpEl.dataset.dirty;
+      appendLog(`Saving Wi-Fi timers: timeout=${toMin} min, sleep=${slpMin} min...`);
+      sendCommand({ cmd: "set_wifi_timers", connectTimeoutMs, sleepDelayMs });
+    });
+
+    const COUNTRY_TIMEZONES = [
+      ["India (New Delhi / Mumbai)", "Asia/Kolkata", 19800],
+      ["United Kingdom (London)", "Europe/London", 0],
+      ["United States — Eastern (New York)", "America/New_York", -18000],
+      ["United States — Central (Chicago)", "America/Chicago", -21600],
+      ["United States — Mountain (Denver)", "America/Denver", -25200],
+      ["United States — Pacific (Los Angeles)", "America/Los_Angeles", -28800],
+      ["United States — Alaska (Anchorage)", "America/Anchorage", -32400],
+      ["United States — Hawaii (Honolulu)", "Pacific/Honolulu", -36000],
+      ["Canada — Toronto / Montreal", "America/Toronto", -18000],
+      ["Canada — Vancouver", "America/Vancouver", -28800],
+      ["Mexico (Mexico City)", "America/Mexico_City", -21600],
+      ["Brazil (Sao Paulo)", "America/Sao_Paulo", -10800],
+      ["Argentina (Buenos Aires)", "America/Argentina/Buenos_Aires", -10800],
+      ["Chile (Santiago)", "America/Santiago", -10800],
+      ["Colombia (Bogota)", "America/Bogota", -18000],
+      ["Ireland (Dublin)", "Europe/Dublin", 0],
+      ["Portugal (Lisbon)", "Europe/Lisbon", 0],
+      ["France (Paris)", "Europe/Paris", 3600],
+      ["Germany (Berlin)", "Europe/Berlin", 3600],
+      ["Spain (Madrid)", "Europe/Madrid", 3600],
+      ["Italy (Rome)", "Europe/Rome", 3600],
+      ["Netherlands (Amsterdam)", "Europe/Amsterdam", 3600],
+      ["Belgium (Brussels)", "Europe/Brussels", 3600],
+      ["Switzerland (Zurich)", "Europe/Zurich", 3600],
+      ["Austria (Vienna)", "Europe/Vienna", 3600],
+      ["Poland (Warsaw)", "Europe/Warsaw", 3600],
+      ["Sweden (Stockholm)", "Europe/Stockholm", 3600],
+      ["Norway (Oslo)", "Europe/Oslo", 3600],
+      ["Denmark (Copenhagen)", "Europe/Copenhagen", 3600],
+      ["Finland (Helsinki)", "Europe/Helsinki", 7200],
+      ["Greece (Athens)", "Europe/Athens", 7200],
+      ["Romania (Bucharest)", "Europe/Bucharest", 7200],
+      ["Ukraine (Kyiv)", "Europe/Kyiv", 7200],
+      ["Turkey (Istanbul)", "Europe/Istanbul", 10800],
+      ["Russia (Moscow)", "Europe/Moscow", 10800],
+      ["Egypt (Cairo)", "Africa/Cairo", 7200],
+      ["South Africa (Johannesburg)", "Africa/Johannesburg", 7200],
+      ["Nigeria (Lagos)", "Africa/Lagos", 3600],
+      ["Kenya (Nairobi)", "Africa/Nairobi", 10800],
+      ["Israel (Jerusalem)", "Asia/Jerusalem", 7200],
+      ["Saudi Arabia (Riyadh)", "Asia/Riyadh", 10800],
+      ["United Arab Emirates (Dubai)", "Asia/Dubai", 14400],
+      ["Qatar (Doha)", "Asia/Qatar", 10800],
+      ["Iran (Tehran)", "Asia/Tehran", 12600],
+      ["Pakistan (Karachi)", "Asia/Karachi", 18000],
+      ["Sri Lanka (Colombo)", "Asia/Colombo", 19800],
+      ["Nepal (Kathmandu)", "Asia/Kathmandu", 20700],
+      ["Bangladesh (Dhaka)", "Asia/Dhaka", 21600],
+      ["Myanmar (Yangon)", "Asia/Yangon", 23400],
+      ["Thailand (Bangkok)", "Asia/Bangkok", 25200],
+      ["Vietnam (Ho Chi Minh City)", "Asia/Ho_Chi_Minh", 25200],
+      ["Indonesia — Jakarta (WIB)", "Asia/Jakarta", 25200],
+      ["Malaysia (Kuala Lumpur)", "Asia/Kuala_Lumpur", 28800],
+      ["Singapore", "Asia/Singapore", 28800],
+      ["China (Beijing / Shanghai)", "Asia/Shanghai", 28800],
+      ["Hong Kong", "Asia/Hong_Kong", 28800],
+      ["Taiwan (Taipei)", "Asia/Taipei", 28800],
+      ["Philippines (Manila)", "Asia/Manila", 28800],
+      ["South Korea (Seoul)", "Asia/Seoul", 32400],
+      ["Japan (Tokyo)", "Asia/Tokyo", 32400],
+      ["Australia — Perth (AWST)", "Australia/Perth", 28800],
+      ["Australia — Adelaide (ACST/ACDT)", "Australia/Adelaide", 37800],
+      ["Australia — Sydney / Melbourne", "Australia/Sydney", 39600],
+      ["New Zealand (Auckland)", "Pacific/Auckland", 46800],
+      ["UTC (Coordinated Universal Time)", "UTC", 0]
+    ];
+
+    function getLiveZoneOffsetSec(ianaZone, fallbackSec) {
+      try {
+        const now = new Date();
+        const utcDate = new Date(now.toLocaleString("en-US", { timeZone: "UTC" }));
+        const tzDate = new Date(now.toLocaleString("en-US", { timeZone: ianaZone }));
+        return Math.round((tzDate.getTime() - utcDate.getTime()) / 1000);
+      } catch (_) {
+        return fallbackSec;
+      }
+    }
+
+    (function populateCountries() {
+      const sel = document.getElementById("tzPresetSelect");
+      COUNTRY_TIMEZONES.forEach(([label, zone, fallback]) => {
+        const offsetSec = getLiveZoneOffsetSec(zone, fallback);
+        const opt = document.createElement("option");
+        opt.value = String(offsetSec);
+        opt.textContent = `${label} (${formatUtcOffset(offsetSec)})`;
+        sel.appendChild(opt);
+      });
+    })();
+
+    document.getElementById("tzModeSelect").addEventListener("change", (e) => {
+      e.target.dataset.dirty = "1";
+      document.getElementById("manualTzBox").style.display = e.target.value === "manual" ? "block" : "none";
+    });
+    document.getElementById("tzOffsetInput").addEventListener("input", (e) => {
+      e.target.dataset.dirty = "1";
+    });
+    document.getElementById("tzPresetSelect").addEventListener("change", (e) => {
+      const offEl = document.getElementById("tzOffsetInput");
+      offEl.value = e.target.value;
+      if (writer) {
+        const modeEl = document.getElementById("tzModeSelect");
+        modeEl.value = "manual";
+        delete modeEl.dataset.dirty;
+        delete offEl.dataset.dirty;
+        const offset = Number(e.target.value) || 0;
+        appendLog(`Applying country timezone: ${e.target.options[e.target.selectedIndex].text}`);
+        sendCommand({ cmd: "set_timezone", auto: false, offset });
+      } else {
+        offEl.dataset.dirty = "1";
+      }
+    });
+    document.getElementById("applyTzBtn").addEventListener("click", () => {
+      const modeEl = document.getElementById("tzModeSelect");
+      const offEl = document.getElementById("tzOffsetInput");
+      const auto = modeEl.value === "auto";
+      const offset = Number(offEl.value) || 0;
+      delete modeEl.dataset.dirty;
+      delete offEl.dataset.dirty;
+      appendLog(`Applying timezone: ${auto ? "Auto IP" : formatUtcOffset(offset)}`);
+      sendCommand({ cmd: "set_timezone", auto, offset });
+    });
+    document.getElementById("syncTimeBtn").addEventListener("click", () => sendCommand({ cmd: "sync_time" }));
+    document.getElementById("syncDeviceTimeBtn").addEventListener("click", () => {
+      const offset = -new Date().getTimezoneOffset() * 60;
+      const modeEl = document.getElementById("tzModeSelect");
+      const offEl = document.getElementById("tzOffsetInput");
+      modeEl.value = "manual";
+      offEl.value = offset;
+      delete modeEl.dataset.dirty;
+      delete offEl.dataset.dirty;
+      appendLog(`Syncing ESP32 clock from browser time (${formatUtcOffset(offset)})...`);
+      sendCommand({ cmd: "set_time", epoch: Math.floor(Date.now() / 1000), offset });
+    });
+
+    function sendChimeMode() {
+      const mode = document.getElementById("chimeModeSelect").value;
+      sendCommand({ cmd: "set_chime", mode });
+    }
+    document.getElementById("chimeModeSelect").addEventListener("change", sendChimeMode);
+    document.getElementById("applyChimeBtn").addEventListener("click", sendChimeMode);
+    document.getElementById("testChimeBtn").addEventListener("click", () => sendCommand({ cmd: "test_chime" }));
+    function sendBuzzerSettings() {
+      const enabled = document.getElementById("buzzerEnabledSelect").value === "on";
+      const activeType = document.getElementById("buzzerTypeSelect").value === "active";
+      sendCommand({ cmd: "set_buzzer", enabled, activeType });
+    }
+    document.getElementById("buzzerEnabledSelect").addEventListener("change", sendBuzzerSettings);
+    document.getElementById("buzzerTypeSelect").addEventListener("change", sendBuzzerSettings);
+    document.getElementById("testBuzzerBtn").addEventListener("click", () => sendCommand({ cmd: "test_buzzer" }));
+    document.querySelectorAll("#alarmDaysRow .day-btn").forEach((btn) => {
+      btn.addEventListener("click", () => btn.classList.toggle("on"));
+    });
+    document.getElementById("addAlarmBtn").addEventListener("click", () => {
+      const val = document.getElementById("alarmTimeInput").value || "07:00";
+      const [h, m] = val.split(":").map((n) => Number(n) || 0);
+      let daysMask = 0;
+      document.querySelectorAll("#alarmDaysRow .day-btn.on").forEach((b) => {
+        daysMask |= Number(b.dataset.bit);
+      });
+      appendLog(`Adding alarm ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}...`);
+      sendCommand({ cmd: "add_alarm", hour: h, minute: m, daysMask, enabled: true });
+    });
+    document.getElementById("testAlarmBtn").addEventListener("click", () => sendCommand({ cmd: "test_alarm" }));
+    document.getElementById("stopAlarmBtn").addEventListener("click", () => sendCommand({ cmd: "stop_alarm" }));
+    document.getElementById("playGifBtn").addEventListener("click", () => sendCommand({ cmd: "play_gif" }));
+    document.getElementById("stopGifBtn").addEventListener("click", () => sendCommand({ cmd: "stop_gif" }));
+    document.getElementById("clearGifBtn").addEventListener("click", () => {
+      appendLog("Deleting custom GIF from ESP32...");
+      sendCommand({ cmd: "clear_gif" });
+    });
+
+    function startPreviewLoop(previewFrames) {
+      clearTimeout(gifPreviewTimer);
+      if (!previewFrames || previewFrames.length === 0) return;
+      const canvas = document.getElementById("gifPreviewCanvas");
+      const ctx = canvas.getContext("2d");
+      let idx = 0;
+      function drawNext() {
+        const f = previewFrames[idx];
+        ctx.putImageData(f.imageData, 0, 0);
+        idx = (idx + 1) % previewFrames.length;
+        if (previewFrames.length > 1) {
+          gifPreviewTimer = setTimeout(drawNext, f.delayMs);
+        }
+      }
+      drawNext();
+    }
+
+    function encodeGif89a12x11(frames) {
+      const W = 12, H = 11;
+      const out = [];
+      const pushStr = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
+      const push16 = (v) => { out.push(v & 0xFF, (v >> 8) & 0xFF); };
+
+      // Header + Logical Screen Descriptor (256-entry GCT)
+      pushStr("GIF89a");
+      push16(W);
+      push16(H);
+      out.push(0xF7, 0x00, 0x00);
+
+      // 6x6x6 RGB Global Color Table (indices 0..215) + padding to 256
+      for (let r = 0; r < 6; r++) {
+        for (let g = 0; g < 6; g++) {
+          for (let b = 0; b < 6; b++) {
+            out.push(r * 51, g * 51, b * 51);
+          }
+        }
+      }
+      for (let i = 216; i < 256; i++) out.push(0, 0, 0);
+
+      // Netscape 2.0 infinite loop extension
+      out.push(0x21, 0xFF, 0x0B);
+      pushStr("NETSCAPE2.0");
+      out.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+      // AnimatedGIF's header parser reads 255 + 768 = 1023 bytes for a 256-color GCT;
+      // duplicate a single frame so total file size stays >= 1023 bytes.
+      const frameList = frames.length === 1 ? [frames[0], frames[0]] : frames;
+      for (const frame of frameList) {
+        const delayCs = Math.max(2, Math.round((frame.delayMs || 80) / 10));
+        out.push(0x21, 0xF9, 0x04, 0x04);
+        push16(delayCs);
+        out.push(0x00, 0x00);
+
+        out.push(0x2C);
+        push16(0); push16(0);
+        push16(W); push16(H);
+        out.push(0x00);
+
+        // LZW Min Code Size = 8 (9-bit codes; 132 pixels never exceed table 511)
+        out.push(0x08);
+        let bitBuf = 0, bitCount = 0;
+        const lzwBytes = [];
+        const writeCode = (code) => {
+          bitBuf |= (code & 0x1FF) << bitCount;
+          bitCount += 9;
+          while (bitCount >= 8) {
+            lzwBytes.push(bitBuf & 0xFF);
+            bitBuf >>= 8;
+            bitCount -= 8;
+          }
+        };
+        writeCode(256);
+        for (let i = 0; i < frame.indices.length; i++) writeCode(frame.indices[i]);
+        writeCode(257);
+        if (bitCount > 0) lzwBytes.push(bitBuf & 0xFF);
+
+        // Sub-blocks (<= 255 bytes each)
+        for (let off = 0; off < lzwBytes.length; off += 255) {
+          const chunkLen = Math.min(255, lzwBytes.length - off);
+          out.push(chunkLen);
+          for (let j = 0; j < chunkLen; j++) out.push(lzwBytes[off + j]);
+        }
+        out.push(0x00);
+      }
+
+      out.push(0x3B);
+      return new Uint8Array(out);
+    }
+
+    function rgbaToPaletteIndices(rgba) {
+      const indices = new Uint8Array(12 * 11);
+      for (let i = 0; i < 132; i++) {
+        const a = rgba[i * 4 + 3] / 255;
+        const r = rgba[i * 4] * a;
+        const g = rgba[i * 4 + 1] * a;
+        const b = rgba[i * 4 + 2] * a;
+        indices[i] = Math.round(r / 51) * 36 + Math.round(g / 51) * 6 + Math.round(b / 51);
+      }
+      return indices;
+    }
+
+    async function prepareGifFile(file) {
+      const statusEl = document.getElementById("gifPrepareStatus");
+      statusEl.textContent = "Resizing to 12×11...";
+      const srcBytes = new Uint8Array(await file.arrayBuffer());
+
+      const offscreen = document.createElement("canvas");
+      offscreen.width = 12;
+      offscreen.height = 11;
+      const ctx = offscreen.getContext("2d", { willReadFrequently: true });
+
+      const previewFrames = [];
+      const encodedFrames = [];
+
+      if ("ImageDecoder" in window) {
+        try {
+          const decoder = new ImageDecoder({ data: srcBytes, type: file.type || "image/gif" });
+          await decoder.tracks.ready;
+          const totalFrames = decoder.tracks.selectedTrack.frameCount || 1;
+          const step = Math.max(1, Math.ceil(totalFrames / 45));
+
+          for (let i = 0; i < totalFrames; i += step) {
+            const result = await decoder.decode({ frameIndex: i });
+            const durUs = result.image.duration || 80000;
+            const delayMs = Math.max(40, Math.round((durUs / 1000) * step));
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(0, 0, 12, 11);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(result.image, 0, 0, 12, 11);
+            result.image.close();
+
+            const imgData = ctx.getImageData(0, 0, 12, 11);
+            previewFrames.push({ imageData: imgData, delayMs });
+            encodedFrames.push({ indices: rgbaToPaletteIndices(imgData.data), delayMs });
+          }
+          decoder.close();
+        } catch (err) {
+          appendLog(`ImageDecoder fallback (${err.message}); loading single frame.`);
+        }
+      }
+
+      if (encodedFrames.length === 0) {
+        const imgUrl = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = reject;
+            el.src = imgUrl;
+          });
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(0, 0, 12, 11);
+          ctx.drawImage(img, 0, 0, 12, 11);
+          const imgData = ctx.getImageData(0, 0, 12, 11);
+          previewFrames.push({ imageData: imgData, delayMs: 200 });
+          encodedFrames.push({ indices: rgbaToPaletteIndices(imgData.data), delayMs: 200 });
+        } finally {
+          URL.revokeObjectURL(imgUrl);
+        }
+      }
+
+      // Check if original is already 12x11 GIF and <= 32KB
+      const isGifHeader = srcBytes.length >= 10 &&
+        srcBytes[0] === 0x47 && srcBytes[1] === 0x49 && srcBytes[2] === 0x46;
+      const origW = isGifHeader ? (srcBytes[6] | (srcBytes[7] << 8)) : 0;
+      const origH = isGifHeader ? (srcBytes[8] | (srcBytes[9] << 8)) : 0;
+
+      if (isGifHeader && origW === 12 && origH === 11 && srcBytes.length <= 32768) {
+        preparedGifBytes = srcBytes;
+      } else {
+        let framesToEncode = encodedFrames;
+        let encoded = encodeGif89a12x11(framesToEncode);
+        while (encoded.length > 32768 && framesToEncode.length > 1) {
+          framesToEncode = framesToEncode.slice(0, Math.floor(framesToEncode.length * 0.8));
+          encoded = encodeGif89a12x11(framesToEncode);
+        }
+        preparedGifBytes = encoded;
+      }
+
+      startPreviewLoop(previewFrames);
+      statusEl.textContent =
+        `Ready: ${(preparedGifBytes.length / 1024).toFixed(1)} KB • ${encodedFrames.length} frame(s) • 12×11`;
+      document.getElementById("uploadGifBtn").disabled = !port || !preparedGifBytes;
+    }
+
+    document.getElementById("gifFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        await prepareGifFile(file);
+      } catch (err) {
+        preparedGifBytes = null;
+        document.getElementById("gifPrepareStatus").textContent = `Error: ${err.message}`;
+      }
+    });
+
+    function waitForGifPacket(timeoutMs = 5000) {
+      return new Promise((resolve, reject) => {
+        const t = setTimeout(() => {
+          gifAckResolver = null;
+          reject(new Error("ESP32 upload ACK timed out"));
+        }, timeoutMs);
+        gifAckResolver = (pkt) => {
+          clearTimeout(t);
+          resolve(pkt);
+        };
+      });
+    }
+
+    function bytesToBase64(uint8) {
+      let bin = "";
+      for (let i = 0; i < uint8.length; i++) bin += String.fromCharCode(uint8[i]);
+      return btoa(bin);
+    }
+
+    document.getElementById("uploadGifBtn").addEventListener("click", async () => {
+      if (!port || !preparedGifBytes) return;
+      const statusEl = document.getElementById("gifPrepareStatus");
+      const uploadBtn = document.getElementById("uploadGifBtn");
+      uploadBtn.disabled = true;
+      try {
+        const total = preparedGifBytes.length;
+        statusEl.textContent = "Starting USB upload...";
+        const beginAckP = waitForGifPacket();
+        await sendCommand({ cmd: "gif_begin", size: total });
+        const beginAck = await beginAckP;
+        if (!beginAck.ok) throw new Error(beginAck.message || "gif_begin failed");
+
+        const CHUNK_SIZE = 120;
+        for (let off = 0; off < total; off += CHUNK_SIZE) {
+          const slice = preparedGifBytes.subarray(off, Math.min(total, off + CHUNK_SIZE));
+          const ackP = waitForGifPacket();
+          await sendCommand({ cmd: "gif_chunk", data: bytesToBase64(slice) });
+          const ack = await ackP;
+          if (!ack.ok) throw new Error(ack.message || "gif_chunk failed");
+          const pct = Math.min(100, Math.round(((off + slice.length) / total) * 100));
+          statusEl.textContent = `Uploading to ESP32: ${pct}%`;
+        }
+
+        const doneP = waitForGifPacket(8000);
+        await sendCommand({ cmd: "gif_end", autoPlay: true });
+        const done = await doneP;
+        statusEl.textContent = done.ok
+          ? `Uploaded & playing (${(total / 1024).toFixed(1)} KB, 12×11)`
+          : (done.message || "Upload failed validation on ESP32.");
+      } catch (err) {
+        statusEl.textContent = `Upload error: ${err.message}`;
+        appendLog(`GIF upload error: ${err.message}`);
+      } finally {
+        uploadBtn.disabled = !port || !preparedGifBytes;
+      }
+    });
+    document.getElementById("testWordBtn").addEventListener("click", () => {
+      const word = document.getElementById("testWordSelect").value;
+      sendCommand({ cmd: "test_word", word });
+    });
+    document.getElementById("testAllBtn").addEventListener("click", () => sendCommand({ cmd: "test_all" }));
+    document.getElementById("clearBtn").addEventListener("click", () => sendCommand({ cmd: "clear" }));
+    document.getElementById("resumeBtn").addEventListener("click", () => sendCommand({ cmd: "resume" }));
+    document.getElementById("clearLogBtn").addEventListener("click", () => { logBox.textContent = ""; });
+    const SUN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>';
+    const MOON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    function applyTheme(t) {
+      const dark = t === "dark";
+      const btn = document.getElementById("themeBtn");
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      btn.innerHTML = dark ? SUN_SVG : MOON_SVG;
+      btn.title = dark ? "Switch to Light Mode" : "Switch to Dark Mode";
+      btn.setAttribute("aria-label", btn.title);
+      try { localStorage.setItem("wordclock_theme", dark ? "dark" : "light"); } catch (_) {}
+    }
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    });
+    try { applyTheme(localStorage.getItem("wordclock_theme") || "light"); } catch (_) { applyTheme("light"); }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Word Clock — ESP32-C3 Web Firmware Flasher</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #eaf4ff;
+      --bg-dark: #09090b;
+      --bg-grad-light:
+        radial-gradient(circle at 12% 10%, rgba(147, 197, 253, 0.65), transparent 48%),
+        radial-gradient(circle at 88% 18%, rgba(186, 230, 253, 0.75), transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(191, 219, 254, 0.65), transparent 54%),
+        #eaf4ff;
+      --bg-grad-dark:
+        radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.10), transparent 46%),
+        radial-gradient(circle at 88% 20%, rgba(161, 161, 170, 0.09), transparent 48%),
+        radial-gradient(circle at 50% 92%, rgba(255, 255, 255, 0.06), transparent 52%),
+        #09090b;
+
+      --surface: rgba(255, 255, 255, 0.60);
+      --surface-border: rgba(255, 255, 255, 0.88);
+      --surface-shadow: 0 10px 32px rgba(37, 99, 235, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --line-border: rgba(59, 130, 246, 0.18);
+      --text: #0f172a;
+      --heading: #0f274a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-text: #ffffff;
+      --controller-bg: #0f766e;
+      --controller-hover: #0d9488;
+      --controller-text: #ffffff;
+      --sec-bg: rgba(255, 255, 255, 0.70);
+      --sec-hover: rgba(255, 255, 255, 0.92);
+      --in-bg: rgba(255, 255, 255, 0.58);
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-border: rgba(34, 197, 94, 0.35);
+      --ok-text: #15803d;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.40);
+      --warn-text: #92400e;
+      --code-bg: rgba(15, 23, 42, 0.07);
+      --bg-grad: var(--bg-grad-light);
+      --bg: var(--bg-light);
+
+      accent-color: var(--accent);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: var(--bg-dark);
+        --bg-grad: var(--bg-grad-dark);
+        --surface: rgba(28, 28, 32, 0.62);
+        --surface-border: rgba(255, 255, 255, 0.16);
+        --surface-shadow: 0 12px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        --line-border: rgba(255, 255, 255, 0.14);
+        --text: #f4f4f5;
+        --heading: #ffffff;
+        --muted: #a1a1aa;
+        --accent: #f4f4f5;
+        --accent-hover: #ffffff;
+        --accent-text: #09090b;
+        --controller-bg: #14b8a6;
+        --controller-hover: #2dd4bf;
+        --controller-text: #042f2e;
+        --sec-bg: rgba(255, 255, 255, 0.10);
+        --sec-hover: rgba(255, 255, 255, 0.18);
+        --in-bg: rgba(255, 255, 255, 0.07);
+        --ok-bg: rgba(34, 197, 94, 0.18);
+        --ok-border: rgba(34, 197, 94, 0.42);
+        --ok-text: #86efac;
+        --warn-bg: rgba(245, 158, 11, 0.18);
+        --warn-border: rgba(245, 158, 11, 0.42);
+        --warn-text: #fde68a;
+        --code-bg: rgba(255, 255, 255, 0.10);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: var(--bg-dark);
+      --bg-grad: var(--bg-grad-dark);
+      --surface: rgba(28, 28, 32, 0.62);
+      --surface-border: rgba(255, 255, 255, 0.16);
+      --surface-shadow: 0 12px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      --line-border: rgba(255, 255, 255, 0.14);
+      --text: #f4f4f5;
+      --heading: #ffffff;
+      --muted: #a1a1aa;
+      --accent: #f4f4f5;
+      --accent-hover: #ffffff;
+      --accent-text: #09090b;
+      --controller-bg: #14b8a6;
+      --controller-hover: #2dd4bf;
+      --controller-text: #042f2e;
+      --sec-bg: rgba(255, 255, 255, 0.10);
+      --sec-hover: rgba(255, 255, 255, 0.18);
+      --in-bg: rgba(255, 255, 255, 0.07);
+      --ok-bg: rgba(34, 197, 94, 0.18);
+      --ok-border: rgba(34, 197, 94, 0.42);
+      --ok-text: #86efac;
+      --warn-bg: rgba(245, 158, 11, 0.18);
+      --warn-border: rgba(245, 158, 11, 0.42);
+      --warn-text: #fde68a;
+      --code-bg: rgba(255, 255, 255, 0.10);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-grad);
+      background-color: var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+      min-height: 100dvh;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--surface-border);
+      border-radius: 20px;
+      box-shadow: var(--surface-shadow);
+    }
+
+    header.site-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+      color: var(--heading);
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .btn,
+    a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:focus-visible,
+    a.btn:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-controller {
+      background: var(--controller-bg);
+      color: var(--controller-text);
+    }
+
+    .btn-controller:hover:not(:disabled) {
+      background: var(--controller-hover);
+    }
+
+    .btn-secondary {
+      background: var(--sec-bg);
+      border-color: var(--line-border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--sec-hover);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      min-height: 40px;
+      padding: 0;
+    }
+
+    .banner {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.9rem;
+    }
+
+    .banner.visible {
+      display: block;
+    }
+
+    .hero {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .hero h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      color: var(--heading);
+    }
+
+    .hero p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    esp-web-install-button {
+      display: inline-block;
+    }
+
+    .slot-msg {
+      display: inline-block;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.86rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      color: var(--heading);
+      border-bottom: 1px solid var(--line-border);
+      padding-bottom: 8px;
+    }
+
+    .card h3 {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: var(--heading);
+    }
+
+    .hint {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    ol.steps,
+    ul.clean-list {
+      margin: 0;
+      padding-inline-start: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84em;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: var(--in-bg);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      text-align: start;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line-border);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .link-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mdns-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .mdns-row input {
+      flex: 1;
+      min-width: 130px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line-border);
+      background: var(--in-bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    footer.site-footer {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 780px) {
+      body {
+        padding: 12px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="glass site-header">
+      <div class="brand">
+        <h1>WORD CLOCK — ESP32-C3 Flasher</h1>
+        <p>Browser USB Firmware Installer &amp; Clock Control Hub</p>
+      </div>
+      <div class="header-actions">
+        <span id="fwVersionBadge" class="badge">ESP32-C3 • v1.0.0</span>
+        <a href="./web/index.html" class="btn btn-controller">Open Clock Controller</a>
+        <button id="themeBtn" type="button" class="btn btn-secondary icon-btn" aria-label="Toggle color theme"></button>
+      </div>
+    </header>
+
+    <div id="envBanner" class="banner" role="status"></div>
+
+    <main>
+      <section class="glass hero" aria-labelledby="flash-heading">
+        <div>
+          <h2 id="flash-heading">1. Flash Word Clock Firmware via USB</h2>
+          <p>
+            Connect your <strong>ESP32-C3 SuperMini</strong> over USB-C and flash the 3 compiled binary partitions
+            directly from Google Chrome or Microsoft Edge using ESP Web Tools &amp; Web Serial.
+          </p>
+          <div class="action-row">
+            <esp-web-install-button manifest="./manifest.json">
+              <button slot="activate" type="button" class="btn btn-primary">Flash ESP32-C3 via USB</button>
+              <span slot="unsupported" class="slot-msg">
+                Your browser does not support Web Serial. Open this page in desktop Google Chrome or Microsoft Edge.
+              </span>
+              <span slot="not-allowed" class="slot-msg">
+                USB flashing requires HTTPS (e.g., GitHub Pages) or <code>http://localhost</code>.
+              </span>
+            </esp-web-install-button>
+
+            <a href="./web/index.html" class="btn btn-controller">Go to Clock Controller (USB)</a>
+            <a href="./web/manual.html" class="btn btn-secondary">User Manual</a>
+          </div>
+          <p class="hint" style="margin-top:12px;">
+            <strong>Tip:</strong> Check <em>Erase device</em> on a first-time install; leave it unchecked when updating
+            to keep saved Wi-Fi networks and clock settings. If flashing does not start automatically, hold
+            <code>BOOT</code> (GPIO 9), press &amp; release <code>RESET</code>, then release <code>BOOT</code>.
+          </p>
+        </div>
+
+        <div>
+          <h3>Manifest Flash Parts (<code>manifest.json</code>)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Binary File</th>
+                <th scope="col">Offset</th>
+              </tr>
+            </thead>
+            <tbody id="manifestPartsBody">
+              <tr>
+                <td><code>firmware/bootloader.bin</code></td>
+                <td><code>0x0000</code> (0)</td>
+              </tr>
+              <tr>
+                <td><code>firmware/partitions.bin</code></td>
+                <td><code>0x8000</code> (32768)</td>
+              </tr>
+              <tr>
+                <td><code>firmware/firmware.bin</code></td>
+                <td><code>0x10000</code> (65536)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="grid" style="margin-top:16px;" aria-label="Setup and control options">
+        <article class="glass card">
+          <h2>2. Setup Steps</h2>
+          <ol class="steps">
+            <li>Click <strong>Flash ESP32-C3 via USB</strong> above and select your ESP32-C3 serial port.</li>
+            <li>After flashing finishes, click <strong>Go to Clock Controller (USB)</strong> to configure your 2.4&nbsp;GHz Wi-Fi, timezone, colors, alarms, chimes, or custom 12&times;11 GIFs.</li>
+            <li>For battery / standalone use, unplug USB and power via external <strong>5V</strong>. Open <code>http://wordclock.local</code> on your Wi-Fi or join the fallback hotspot <code>WordClock</code> (password <code>12345678</code>) at <code>http://192.168.4.1</code>.</li>
+          </ol>
+        </article>
+
+        <article class="glass card">
+          <h2>3. Clock Control &amp; Links</h2>
+          <div class="link-stack">
+            <a href="./web/index.html" class="btn btn-controller">Open USB Clock Controller</a>
+            <a href="./web/manual.html" class="btn btn-secondary">Open Printable A4 User Manual</a>
+          </div>
+          <div style="border-top:1px solid var(--line-border); padding-top:10px;">
+            <label for="mdnsHostInput" class="hint" style="display:block; margin-bottom:6px;">
+              Open Wireless Controller (same Wi-Fi network):
+            </label>
+            <div class="mdns-row">
+              <input id="mdnsHostInput" type="text" value="wordclock" aria-label="mDNS hostname" />
+              <a id="openWirelessLink" href="http://wordclock.local" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                Open .local
+              </a>
+            </div>
+            <p class="hint" style="margin-top:8px;">
+              Offline hotspot fallback: <a href="http://192.168.4.1" target="_blank" rel="noopener noreferrer"><code>http://192.168.4.1</code></a>
+            </p>
+          </div>
+        </article>
+
+        <article class="glass card">
+          <h2>4. Hardware Pinout</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Signal</th>
+                <th scope="col">ESP32-C3 Pin</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>LED Matrix <code>DIN</code> (132&times; WS2812B)</td>
+                <td><code>GPIO 6</code></td>
+              </tr>
+              <tr>
+                <td>Buzzer <code>+</code> (Optional)</td>
+                <td><code>GPIO 5</code></td>
+              </tr>
+              <tr>
+                <td>Power</td>
+                <td>External <code>5V</code> + Shared <code>GND</code></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="hint">
+            LEDs are wired as 12 vertical serpentine columns of 11 LEDs starting at top-left <code>(0, 0)</code>.
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="glass site-footer">
+      <span>ESP32-C3 SuperMini 12&times;11 Word Clock</span>
+      <span>Requires Chrome or Edge (Web Serial) over HTTPS or localhost</span>
+    </footer>
+  </div>
+
+  <script>
+    const SUN_SVG = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>';
+    const MOON_SVG = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    const themeBtn = document.getElementById("themeBtn");
+    const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function resolveIsDark(pref) {
+      if (pref === "dark") return true;
+      if (pref === "light") return false;
+      return systemDarkQuery.matches;
+    }
+
+    function applyTheme(pref) {
+      if (pref === "dark" || pref === "light") {
+        document.documentElement.dataset.theme = pref;
+      } else {
+        delete document.documentElement.dataset.theme;
+      }
+      const isDark = resolveIsDark(pref);
+      themeBtn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+      themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+      try {
+        if (pref) localStorage.setItem("wordclock_theme", pref);
+      } catch (_) {}
+    }
+
+    themeBtn.addEventListener("click", () => {
+      const currentDark = resolveIsDark(document.documentElement.dataset.theme);
+      applyTheme(currentDark ? "light" : "dark");
+    });
+
+    systemDarkQuery.addEventListener("change", () => {
+      if (!document.documentElement.dataset.theme) {
+        applyTheme(null);
+      }
+    });
+
+    try {
+      applyTheme(localStorage.getItem("wordclock_theme"));
+    } catch (_) {
+      applyTheme(null);
+    }
+
+    const envBanner = document.getElementById("envBanner");
+    if (location.protocol === "file:") {
+      envBanner.innerHTML =
+        'Opened via <code>file://</code>. Browser USB flashing and Web Serial require HTTPS (GitHub Pages) or a local server such as <code>python -m http.server 8000</code> (<code>http://localhost:8000</code>).';
+      envBanner.classList.add("visible");
+    } else if (!("serial" in navigator)) {
+      envBanner.textContent =
+        "Web Serial API is unavailable in this browser. Use desktop Google Chrome or Microsoft Edge to flash or control over USB.";
+      envBanner.classList.add("visible");
+    }
+
+    const mdnsInput = document.getElementById("mdnsHostInput");
+    const wirelessLink = document.getElementById("openWirelessLink");
+    function syncWirelessHref() {
+      const clean = (mdnsInput.value || "wordclock").toLowerCase().replace(/[^a-z0-9-]/g, "") || "wordclock";
+      wirelessLink.href = `http://${clean}.local`;
+      wirelessLink.textContent = `Open ${clean}.local`;
+    }
+    mdnsInput.addEventListener("input", syncWirelessHref);
+    syncWirelessHref();
+
+    fetch("./manifest.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((manifest) => {
+        if (!manifest) return;
+        const badge = document.getElementById("fwVersionBadge");
+        const build = Array.isArray(manifest.builds) ? manifest.builds[0] : null;
+        if (build && manifest.version) {
+          badge.textContent = `${build.chipFamily} • v${manifest.version}`;
+        }
+        if (build && Array.isArray(build.parts) && build.parts.length) {
+          const tbody = document.getElementById("manifestPartsBody");
+          tbody.innerHTML = "";
+          build.parts.forEach((part) => {
+            const tr = document.createElement("tr");
+            const tdPath = document.createElement("td");
+            const codePath = document.createElement("code");
+            codePath.textContent = part.path;
+            tdPath.appendChild(codePath);
+
+            const tdOffset = document.createElement("td");
+            const codeOffset = document.createElement("code");
+            const hex = "0x" + Number(part.offset).toString(16).padStart(4, "0");
+            codeOffset.textContent = `${hex} (${part.offset})`;
+            tdOffset.appendChild(codeOffset);
+
+            tr.append(tdPath, tdOffset);
+            tbody.appendChild(tr);
+          });
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+
+</html>
